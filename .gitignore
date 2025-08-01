@@ -1,0 +1,8 @@
+﻿# 依赖
+node_modules/
+# 构建产物
+dist/
+.vite/
+# 日志 & 临时
+*.log
+.DS_Store

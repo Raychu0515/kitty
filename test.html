@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快递识别测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-item { margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .result { margin-top: 5px; font-weight: bold; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>快递单号识别测试</h1>
+    <div id="results"></div>
+
+    <script>
+        const testNumbers = [
+            { number: "464499663516841", name: "您的韵达单号" },
+            { number: "777185084295801", name: "另一个韵达单号" },
+            { number: "SF1234567890123", name: "顺丰测试" },
+            { number: "YT5555666677", name: "圆通测试" }
+        ];
+
+        async function testIdentification() {
+            const resultsDiv = document.getElementById('results');
+            
+            for (const test of testNumbers) {
+                const testDiv = document.createElement('div');
+                testDiv.className = 'test-item';
+                testDiv.innerHTML = `
+                    <div>测试: ${test.name}</div>
+                    <div>单号: ${test.number} (${test.number.length}位)</div>
+                    <div class="result" id="result-${test.number}">测试中...</div>
+                `;
+                resultsDiv.appendChild(testDiv);
+
+                try {
+                    const response = await fetch('http://localhost:8080/express/identify', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ trackingNumber: test.number })
+                    });
+
+                    const result = await response.json();
+                    const resultDiv = document.getElementById(`result-${test.number}`);
+                    
+                    if (result.success) {
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = `✅ 识别成功: ${result.data.displayName} (${result.data.code})`;
+                    } else {
+                        resultDiv.className = 'result error';
+                        resultDiv.innerHTML = `❌ 识别失败: ${result.error}`;
+                    }
+                } catch (error) {
+                    const resultDiv = document.getElementById(`result-${test.number}`);
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `❌ 请求失败: ${error.message}`;
+                }
+            }
+        }
+
+        // 页面加载后开始测试
+        window.addEventListener('load', testIdentification);
+    </script>
+</body>
+</html> 
